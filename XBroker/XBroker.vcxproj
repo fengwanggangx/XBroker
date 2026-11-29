@@ -92,6 +92,12 @@
     <RemoteDeployDir>$(RemoteProjectDir)</RemoteDeployDir>
     <RemoteLinkLocalCopyOutput>false</RemoteLinkLocalCopyOutput>
   </PropertyGroup>
+  <ItemGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <DataFilesToCopyRemotely Include="libs\debug\**\*" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <DataFilesToCopyRemotely Include="libs\release\**\*" />
+  </ItemGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
       <AdditionalIncludeDirectories>./request;./include/debug/libevent;./include/debug/spdlog;./include/debug/protobuf;./include/debug/mysql;./include/debug/ini;./include/debug/sqlite;./include/debug/rapidjson;%(ClCompile.AdditionalIncludeDirectories);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
