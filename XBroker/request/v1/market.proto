@@ -6,7 +6,7 @@ enum Channel { CHANNEL_UNSPECIFIED = 0; CHANNEL_QUOTE = 1; CHANNEL_DEPTH = 2; CH
 enum SectorType { SECTOR_TYPE_UNSPECIFIED = 0; SECTOR_TYPE_INDUSTRY = 1; SECTOR_TYPE_CONCEPT = 2; SECTOR_TYPE_REGION = 3; }
 
 message Security { string symbol = 1; Exchange exchange = 2; }
-message SecurityInfo { Security security = 1; string name = 2; string status = 3; repeated string pinyin_full_aliases = 4; repeated string pinyin_short_aliases = 5; }
+message SecurityInfo { Security security = 1; string name = 2; string status = 3; repeated string pinyin_full_aliases = 4; repeated string pinyin_short_aliases = 5; int64 reference_pre_close = 6; int64 limit_up = 7; int64 limit_down = 8; bool no_price_limit = 9; QuoteData quote = 10; }
 message SecurityList { repeated SecurityInfo securities = 1; int64 version = 2; }
 message PriceLevel { int64 price = 1; int64 volume = 2; int32 price_scale = 3; }
 message SubscriptionResult { Security security = 1; Channel channel = 2; bool accepted = 3; string reason = 4; }
@@ -21,3 +21,30 @@ message QueryResponse { Security security = 1; Channel channel = 2; QuoteData qu
 message SectorInfo { string code = 1; string name = 2; int64 change_percent = 3; int32 percent_scale = 4; int32 rising_count = 5; int32 falling_count = 6; int32 flat_count = 7; int32 member_count = 8; Security leading_security = 9; string leading_name = 10; int64 snapshot_time_ms = 11; }
 message SectorList { SectorType type = 1; repeated SectorInfo sectors = 2; int64 snapshot_time_ms = 3; string source = 4; }
 message SectorConstituents { SectorType type = 1; SectorInfo sector = 2; repeated SecurityInfo securities = 3; int64 snapshot_time_ms = 4; string source = 5; }
+
+message MarketSnapshotQuery {
+  uint64 version = 1;
+  uint32 offset = 2;
+  optional uint32 limit = 3;
+  string board = 4;
+  string scope = 5;
+  bool allow_partial = 6;
+}
+
+message MarketSnapshotPage {
+  string status = 1;
+  uint64 version = 2;
+  uint64 expected = 3;
+  uint64 received = 4;
+  uint64 missing = 5;
+  uint64 confirmed_halted = 6;
+  uint64 unknown_exchange_time = 7;
+  int64 started_at_ms = 8;
+  int64 finished_at_ms = 9;
+  bool partial = 10;
+  bool directory_verified = 11;
+  bool prior_date = 12;
+  optional uint64 next_offset = 13;
+  repeated QuoteData quotes = 14;
+  int32 turnover_scale = 15;
+}
