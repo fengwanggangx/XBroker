@@ -34,6 +34,7 @@
 #include "google/protobuf/generated_enum_reflection.h"
 #include "google/protobuf/unknown_field_set.h"
 #include "v1/market.pb.h"
+#include "ai.pb.h"
 // @@protoc_insertion_point(includes)
 
 // Must be included last.
@@ -167,10 +168,13 @@ enum RequestType : int {
   STRATEGY_STOP = 27,
   STRATEGY_ACTION = 28,
   TRADE_EXECUTION_RULES_QUERY = 67,
+  AI_CHAT = 68,
+  AI_CANCEL = 69,
   MARKET_SUBSCRIBE = 40,
   MARKET_UNSUBSCRIBE = 41,
   MARKET_QUOTE_QUERY = 42,
   MARKET_BARS_QUERY = 43,
+  MARKET_STOCK_SCREEN_QUERY = 70,
   MARKET_SECURITIES_QUERY = 44,
   MARKET_SECTORS_QUERY = 45,
   MARKET_SECTOR_CONSTITUENTS_QUERY = 46,
@@ -187,6 +191,11 @@ enum RequestType : int {
   TRADE_ACCOUNT_INFO_PUSH = 57,
   TRADE_POSITION_PUSH = 58,
   SUPPORTED_BROKER_QUERY = 61,
+  WATCHLIST_QUERY = 62,
+  WATCHLIST_ADD = 63,
+  WATCHLIST_REMOVE = 64,
+  TRADE_ACCOUNT_ADD = 65,
+  TRADE_ACCOUNT_REMOVE = 66,
   RequestType_INT_MIN_SENTINEL_DO_NOT_USE_ =
       std::numeric_limits<::int32_t>::min(),
   RequestType_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -196,8 +205,8 @@ enum RequestType : int {
 bool RequestType_IsValid(int value);
 extern const uint32_t RequestType_internal_data_[];
 constexpr RequestType RequestType_MIN = static_cast<RequestType>(0);
-constexpr RequestType RequestType_MAX = static_cast<RequestType>(67);
-constexpr int RequestType_ARRAYSIZE = 67 + 1;
+constexpr RequestType RequestType_MAX = static_cast<RequestType>(70);
+constexpr int RequestType_ARRAYSIZE = 70 + 1;
 const ::google::protobuf::EnumDescriptor*
 RequestType_descriptor();
 template <typename T>
@@ -210,7 +219,7 @@ const std::string& RequestType_Name(T value) {
 template <>
 inline const std::string& RequestType_Name(RequestType value) {
   return ::google::protobuf::internal::NameOfDenseEnum<RequestType_descriptor,
-                                                 0, 67>(
+                                                 0, 70>(
       static_cast<int>(value));
 }
 inline bool RequestType_Parse(absl::string_view name, RequestType* value) {
@@ -7593,6 +7602,11 @@ class RequestData final : public ::google::protobuf::Message
     kTradeOrders = 36,
     kTrades = 37,
     kTradePositions = 38,
+    kMarketSnapshotQuery = 45,
+    kMarketSnapshotPage = 46,
+    kAiChatRequest = 47,
+    kAiCancelRequest = 48,
+    kAiChatResponse = 49,
     PAYLOAD_NOT_SET = 0,
   };
   static inline const RequestData* internal_default_instance() {
@@ -7716,6 +7730,11 @@ class RequestData final : public ::google::protobuf::Message
     kTradeOrdersFieldNumber = 36,
     kTradesFieldNumber = 37,
     kTradePositionsFieldNumber = 38,
+    kMarketSnapshotQueryFieldNumber = 45,
+    kMarketSnapshotPageFieldNumber = 46,
+    kAiChatRequestFieldNumber = 47,
+    kAiCancelRequestFieldNumber = 48,
+    kAiChatResponseFieldNumber = 49,
   };
   // map<string, string> extra = 3;
   int extra_size() const;
@@ -8249,6 +8268,101 @@ class RequestData final : public ::google::protobuf::Message
   ::request::TradePositionList* _internal_mutable_trade_positions();
 
   public:
+  // .hqmarket.market.v1.MarketSnapshotQuery market_snapshot_query = 45;
+  bool has_market_snapshot_query() const;
+  private:
+  bool _internal_has_market_snapshot_query() const;
+
+  public:
+  void clear_market_snapshot_query() ;
+  const ::hqmarket::market::v1::MarketSnapshotQuery& market_snapshot_query() const;
+  PROTOBUF_NODISCARD ::hqmarket::market::v1::MarketSnapshotQuery* release_market_snapshot_query();
+  ::hqmarket::market::v1::MarketSnapshotQuery* mutable_market_snapshot_query();
+  void set_allocated_market_snapshot_query(::hqmarket::market::v1::MarketSnapshotQuery* value);
+  void unsafe_arena_set_allocated_market_snapshot_query(::hqmarket::market::v1::MarketSnapshotQuery* value);
+  ::hqmarket::market::v1::MarketSnapshotQuery* unsafe_arena_release_market_snapshot_query();
+
+  private:
+  const ::hqmarket::market::v1::MarketSnapshotQuery& _internal_market_snapshot_query() const;
+  ::hqmarket::market::v1::MarketSnapshotQuery* _internal_mutable_market_snapshot_query();
+
+  public:
+  // .hqmarket.market.v1.MarketSnapshotPage market_snapshot_page = 46;
+  bool has_market_snapshot_page() const;
+  private:
+  bool _internal_has_market_snapshot_page() const;
+
+  public:
+  void clear_market_snapshot_page() ;
+  const ::hqmarket::market::v1::MarketSnapshotPage& market_snapshot_page() const;
+  PROTOBUF_NODISCARD ::hqmarket::market::v1::MarketSnapshotPage* release_market_snapshot_page();
+  ::hqmarket::market::v1::MarketSnapshotPage* mutable_market_snapshot_page();
+  void set_allocated_market_snapshot_page(::hqmarket::market::v1::MarketSnapshotPage* value);
+  void unsafe_arena_set_allocated_market_snapshot_page(::hqmarket::market::v1::MarketSnapshotPage* value);
+  ::hqmarket::market::v1::MarketSnapshotPage* unsafe_arena_release_market_snapshot_page();
+
+  private:
+  const ::hqmarket::market::v1::MarketSnapshotPage& _internal_market_snapshot_page() const;
+  ::hqmarket::market::v1::MarketSnapshotPage* _internal_mutable_market_snapshot_page();
+
+  public:
+  // .request.ai.ChatRequest ai_chat_request = 47;
+  bool has_ai_chat_request() const;
+  private:
+  bool _internal_has_ai_chat_request() const;
+
+  public:
+  void clear_ai_chat_request() ;
+  const ::request::ai::ChatRequest& ai_chat_request() const;
+  PROTOBUF_NODISCARD ::request::ai::ChatRequest* release_ai_chat_request();
+  ::request::ai::ChatRequest* mutable_ai_chat_request();
+  void set_allocated_ai_chat_request(::request::ai::ChatRequest* value);
+  void unsafe_arena_set_allocated_ai_chat_request(::request::ai::ChatRequest* value);
+  ::request::ai::ChatRequest* unsafe_arena_release_ai_chat_request();
+
+  private:
+  const ::request::ai::ChatRequest& _internal_ai_chat_request() const;
+  ::request::ai::ChatRequest* _internal_mutable_ai_chat_request();
+
+  public:
+  // .request.ai.CancelRequest ai_cancel_request = 48;
+  bool has_ai_cancel_request() const;
+  private:
+  bool _internal_has_ai_cancel_request() const;
+
+  public:
+  void clear_ai_cancel_request() ;
+  const ::request::ai::CancelRequest& ai_cancel_request() const;
+  PROTOBUF_NODISCARD ::request::ai::CancelRequest* release_ai_cancel_request();
+  ::request::ai::CancelRequest* mutable_ai_cancel_request();
+  void set_allocated_ai_cancel_request(::request::ai::CancelRequest* value);
+  void unsafe_arena_set_allocated_ai_cancel_request(::request::ai::CancelRequest* value);
+  ::request::ai::CancelRequest* unsafe_arena_release_ai_cancel_request();
+
+  private:
+  const ::request::ai::CancelRequest& _internal_ai_cancel_request() const;
+  ::request::ai::CancelRequest* _internal_mutable_ai_cancel_request();
+
+  public:
+  // .request.ai.ChatResponse ai_chat_response = 49;
+  bool has_ai_chat_response() const;
+  private:
+  bool _internal_has_ai_chat_response() const;
+
+  public:
+  void clear_ai_chat_response() ;
+  const ::request::ai::ChatResponse& ai_chat_response() const;
+  PROTOBUF_NODISCARD ::request::ai::ChatResponse* release_ai_chat_response();
+  ::request::ai::ChatResponse* mutable_ai_chat_response();
+  void set_allocated_ai_chat_response(::request::ai::ChatResponse* value);
+  void unsafe_arena_set_allocated_ai_chat_response(::request::ai::ChatResponse* value);
+  ::request::ai::ChatResponse* unsafe_arena_release_ai_chat_response();
+
+  private:
+  const ::request::ai::ChatResponse& _internal_ai_chat_response() const;
+  ::request::ai::ChatResponse* _internal_mutable_ai_chat_response();
+
+  public:
   void clear_payload();
   PayloadCase payload_case() const;
   // @@protoc_insertion_point(class_scope:request.RequestData)
@@ -8278,12 +8392,17 @@ class RequestData final : public ::google::protobuf::Message
   void set_has_trade_orders();
   void set_has_trades();
   void set_has_trade_positions();
+  void set_has_market_snapshot_query();
+  void set_has_market_snapshot_page();
+  void set_has_ai_chat_request();
+  void set_has_ai_cancel_request();
+  void set_has_ai_chat_response();
   inline bool has_payload() const;
   inline void clear_has_payload();
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      3, 30, 26,
-      70, 7>
+      3, 35, 31,
+      78, 9>
       _table_;
 
   friend class ::google::protobuf::MessageLite;
@@ -8338,6 +8457,11 @@ class RequestData final : public ::google::protobuf::Message
       ::request::TradeOrderList* trade_orders_;
       ::request::TradeList* trades_;
       ::request::TradePositionList* trade_positions_;
+      ::hqmarket::market::v1::MarketSnapshotQuery* market_snapshot_query_;
+      ::hqmarket::market::v1::MarketSnapshotPage* market_snapshot_page_;
+      ::request::ai::ChatRequest* ai_chat_request_;
+      ::request::ai::CancelRequest* ai_cancel_request_;
+      ::request::ai::ChatResponse* ai_chat_response_;
     } payload_;
     ::uint32_t _oneof_case_[1];
     PROTOBUF_TSAN_DECLARE_MEMBER
@@ -16629,6 +16753,346 @@ inline ::request::TradePositionList* RequestData::_internal_mutable_trade_positi
 inline ::request::TradePositionList* RequestData::mutable_trade_positions() ABSL_ATTRIBUTE_LIFETIME_BOUND {
   ::request::TradePositionList* _msg = _internal_mutable_trade_positions();
   // @@protoc_insertion_point(field_mutable:request.RequestData.trade_positions)
+  return _msg;
+}
+
+// .hqmarket.market.v1.MarketSnapshotQuery market_snapshot_query = 45;
+inline bool RequestData::has_market_snapshot_query() const {
+  return payload_case() == kMarketSnapshotQuery;
+}
+inline bool RequestData::_internal_has_market_snapshot_query() const {
+  return payload_case() == kMarketSnapshotQuery;
+}
+inline void RequestData::set_has_market_snapshot_query() {
+  _impl_._oneof_case_[0] = kMarketSnapshotQuery;
+}
+inline ::hqmarket::market::v1::MarketSnapshotQuery* RequestData::release_market_snapshot_query() {
+  // @@protoc_insertion_point(field_release:request.RequestData.market_snapshot_query)
+  if (payload_case() == kMarketSnapshotQuery) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.market_snapshot_query_;
+    if (GetArena() != nullptr) {
+      temp = ::google::protobuf::internal::DuplicateIfNonNull(temp);
+    }
+    _impl_.payload_.market_snapshot_query_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline const ::hqmarket::market::v1::MarketSnapshotQuery& RequestData::_internal_market_snapshot_query() const {
+  return payload_case() == kMarketSnapshotQuery ? *_impl_.payload_.market_snapshot_query_ : reinterpret_cast<::hqmarket::market::v1::MarketSnapshotQuery&>(::hqmarket::market::v1::_MarketSnapshotQuery_default_instance_);
+}
+inline const ::hqmarket::market::v1::MarketSnapshotQuery& RequestData::market_snapshot_query() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:request.RequestData.market_snapshot_query)
+  return _internal_market_snapshot_query();
+}
+inline ::hqmarket::market::v1::MarketSnapshotQuery* RequestData::unsafe_arena_release_market_snapshot_query() {
+  // @@protoc_insertion_point(field_unsafe_arena_release:request.RequestData.market_snapshot_query)
+  if (payload_case() == kMarketSnapshotQuery) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.market_snapshot_query_;
+    _impl_.payload_.market_snapshot_query_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline void RequestData::unsafe_arena_set_allocated_market_snapshot_query(::hqmarket::market::v1::MarketSnapshotQuery* value) {
+  // We rely on the oneof clear method to free the earlier contents
+  // of this oneof. We can directly use the pointer we're given to
+  // set the new value.
+  clear_payload();
+  if (value) {
+    set_has_market_snapshot_query();
+    _impl_.payload_.market_snapshot_query_ = value;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:request.RequestData.market_snapshot_query)
+}
+inline ::hqmarket::market::v1::MarketSnapshotQuery* RequestData::_internal_mutable_market_snapshot_query() {
+  if (payload_case() != kMarketSnapshotQuery) {
+    clear_payload();
+    set_has_market_snapshot_query();
+    _impl_.payload_.market_snapshot_query_ =
+        ::google::protobuf::Message::DefaultConstruct<::hqmarket::market::v1::MarketSnapshotQuery>(GetArena());
+  }
+  return _impl_.payload_.market_snapshot_query_;
+}
+inline ::hqmarket::market::v1::MarketSnapshotQuery* RequestData::mutable_market_snapshot_query() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::hqmarket::market::v1::MarketSnapshotQuery* _msg = _internal_mutable_market_snapshot_query();
+  // @@protoc_insertion_point(field_mutable:request.RequestData.market_snapshot_query)
+  return _msg;
+}
+
+// .hqmarket.market.v1.MarketSnapshotPage market_snapshot_page = 46;
+inline bool RequestData::has_market_snapshot_page() const {
+  return payload_case() == kMarketSnapshotPage;
+}
+inline bool RequestData::_internal_has_market_snapshot_page() const {
+  return payload_case() == kMarketSnapshotPage;
+}
+inline void RequestData::set_has_market_snapshot_page() {
+  _impl_._oneof_case_[0] = kMarketSnapshotPage;
+}
+inline ::hqmarket::market::v1::MarketSnapshotPage* RequestData::release_market_snapshot_page() {
+  // @@protoc_insertion_point(field_release:request.RequestData.market_snapshot_page)
+  if (payload_case() == kMarketSnapshotPage) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.market_snapshot_page_;
+    if (GetArena() != nullptr) {
+      temp = ::google::protobuf::internal::DuplicateIfNonNull(temp);
+    }
+    _impl_.payload_.market_snapshot_page_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline const ::hqmarket::market::v1::MarketSnapshotPage& RequestData::_internal_market_snapshot_page() const {
+  return payload_case() == kMarketSnapshotPage ? *_impl_.payload_.market_snapshot_page_ : reinterpret_cast<::hqmarket::market::v1::MarketSnapshotPage&>(::hqmarket::market::v1::_MarketSnapshotPage_default_instance_);
+}
+inline const ::hqmarket::market::v1::MarketSnapshotPage& RequestData::market_snapshot_page() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:request.RequestData.market_snapshot_page)
+  return _internal_market_snapshot_page();
+}
+inline ::hqmarket::market::v1::MarketSnapshotPage* RequestData::unsafe_arena_release_market_snapshot_page() {
+  // @@protoc_insertion_point(field_unsafe_arena_release:request.RequestData.market_snapshot_page)
+  if (payload_case() == kMarketSnapshotPage) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.market_snapshot_page_;
+    _impl_.payload_.market_snapshot_page_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline void RequestData::unsafe_arena_set_allocated_market_snapshot_page(::hqmarket::market::v1::MarketSnapshotPage* value) {
+  // We rely on the oneof clear method to free the earlier contents
+  // of this oneof. We can directly use the pointer we're given to
+  // set the new value.
+  clear_payload();
+  if (value) {
+    set_has_market_snapshot_page();
+    _impl_.payload_.market_snapshot_page_ = value;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:request.RequestData.market_snapshot_page)
+}
+inline ::hqmarket::market::v1::MarketSnapshotPage* RequestData::_internal_mutable_market_snapshot_page() {
+  if (payload_case() != kMarketSnapshotPage) {
+    clear_payload();
+    set_has_market_snapshot_page();
+    _impl_.payload_.market_snapshot_page_ =
+        ::google::protobuf::Message::DefaultConstruct<::hqmarket::market::v1::MarketSnapshotPage>(GetArena());
+  }
+  return _impl_.payload_.market_snapshot_page_;
+}
+inline ::hqmarket::market::v1::MarketSnapshotPage* RequestData::mutable_market_snapshot_page() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::hqmarket::market::v1::MarketSnapshotPage* _msg = _internal_mutable_market_snapshot_page();
+  // @@protoc_insertion_point(field_mutable:request.RequestData.market_snapshot_page)
+  return _msg;
+}
+
+// .request.ai.ChatRequest ai_chat_request = 47;
+inline bool RequestData::has_ai_chat_request() const {
+  return payload_case() == kAiChatRequest;
+}
+inline bool RequestData::_internal_has_ai_chat_request() const {
+  return payload_case() == kAiChatRequest;
+}
+inline void RequestData::set_has_ai_chat_request() {
+  _impl_._oneof_case_[0] = kAiChatRequest;
+}
+inline ::request::ai::ChatRequest* RequestData::release_ai_chat_request() {
+  // @@protoc_insertion_point(field_release:request.RequestData.ai_chat_request)
+  if (payload_case() == kAiChatRequest) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.ai_chat_request_;
+    if (GetArena() != nullptr) {
+      temp = ::google::protobuf::internal::DuplicateIfNonNull(temp);
+    }
+    _impl_.payload_.ai_chat_request_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline const ::request::ai::ChatRequest& RequestData::_internal_ai_chat_request() const {
+  return payload_case() == kAiChatRequest ? *_impl_.payload_.ai_chat_request_ : reinterpret_cast<::request::ai::ChatRequest&>(::request::ai::_ChatRequest_default_instance_);
+}
+inline const ::request::ai::ChatRequest& RequestData::ai_chat_request() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:request.RequestData.ai_chat_request)
+  return _internal_ai_chat_request();
+}
+inline ::request::ai::ChatRequest* RequestData::unsafe_arena_release_ai_chat_request() {
+  // @@protoc_insertion_point(field_unsafe_arena_release:request.RequestData.ai_chat_request)
+  if (payload_case() == kAiChatRequest) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.ai_chat_request_;
+    _impl_.payload_.ai_chat_request_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline void RequestData::unsafe_arena_set_allocated_ai_chat_request(::request::ai::ChatRequest* value) {
+  // We rely on the oneof clear method to free the earlier contents
+  // of this oneof. We can directly use the pointer we're given to
+  // set the new value.
+  clear_payload();
+  if (value) {
+    set_has_ai_chat_request();
+    _impl_.payload_.ai_chat_request_ = value;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:request.RequestData.ai_chat_request)
+}
+inline ::request::ai::ChatRequest* RequestData::_internal_mutable_ai_chat_request() {
+  if (payload_case() != kAiChatRequest) {
+    clear_payload();
+    set_has_ai_chat_request();
+    _impl_.payload_.ai_chat_request_ =
+        ::google::protobuf::Message::DefaultConstruct<::request::ai::ChatRequest>(GetArena());
+  }
+  return _impl_.payload_.ai_chat_request_;
+}
+inline ::request::ai::ChatRequest* RequestData::mutable_ai_chat_request() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::request::ai::ChatRequest* _msg = _internal_mutable_ai_chat_request();
+  // @@protoc_insertion_point(field_mutable:request.RequestData.ai_chat_request)
+  return _msg;
+}
+
+// .request.ai.CancelRequest ai_cancel_request = 48;
+inline bool RequestData::has_ai_cancel_request() const {
+  return payload_case() == kAiCancelRequest;
+}
+inline bool RequestData::_internal_has_ai_cancel_request() const {
+  return payload_case() == kAiCancelRequest;
+}
+inline void RequestData::set_has_ai_cancel_request() {
+  _impl_._oneof_case_[0] = kAiCancelRequest;
+}
+inline ::request::ai::CancelRequest* RequestData::release_ai_cancel_request() {
+  // @@protoc_insertion_point(field_release:request.RequestData.ai_cancel_request)
+  if (payload_case() == kAiCancelRequest) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.ai_cancel_request_;
+    if (GetArena() != nullptr) {
+      temp = ::google::protobuf::internal::DuplicateIfNonNull(temp);
+    }
+    _impl_.payload_.ai_cancel_request_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline const ::request::ai::CancelRequest& RequestData::_internal_ai_cancel_request() const {
+  return payload_case() == kAiCancelRequest ? *_impl_.payload_.ai_cancel_request_ : reinterpret_cast<::request::ai::CancelRequest&>(::request::ai::_CancelRequest_default_instance_);
+}
+inline const ::request::ai::CancelRequest& RequestData::ai_cancel_request() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:request.RequestData.ai_cancel_request)
+  return _internal_ai_cancel_request();
+}
+inline ::request::ai::CancelRequest* RequestData::unsafe_arena_release_ai_cancel_request() {
+  // @@protoc_insertion_point(field_unsafe_arena_release:request.RequestData.ai_cancel_request)
+  if (payload_case() == kAiCancelRequest) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.ai_cancel_request_;
+    _impl_.payload_.ai_cancel_request_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline void RequestData::unsafe_arena_set_allocated_ai_cancel_request(::request::ai::CancelRequest* value) {
+  // We rely on the oneof clear method to free the earlier contents
+  // of this oneof. We can directly use the pointer we're given to
+  // set the new value.
+  clear_payload();
+  if (value) {
+    set_has_ai_cancel_request();
+    _impl_.payload_.ai_cancel_request_ = value;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:request.RequestData.ai_cancel_request)
+}
+inline ::request::ai::CancelRequest* RequestData::_internal_mutable_ai_cancel_request() {
+  if (payload_case() != kAiCancelRequest) {
+    clear_payload();
+    set_has_ai_cancel_request();
+    _impl_.payload_.ai_cancel_request_ =
+        ::google::protobuf::Message::DefaultConstruct<::request::ai::CancelRequest>(GetArena());
+  }
+  return _impl_.payload_.ai_cancel_request_;
+}
+inline ::request::ai::CancelRequest* RequestData::mutable_ai_cancel_request() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::request::ai::CancelRequest* _msg = _internal_mutable_ai_cancel_request();
+  // @@protoc_insertion_point(field_mutable:request.RequestData.ai_cancel_request)
+  return _msg;
+}
+
+// .request.ai.ChatResponse ai_chat_response = 49;
+inline bool RequestData::has_ai_chat_response() const {
+  return payload_case() == kAiChatResponse;
+}
+inline bool RequestData::_internal_has_ai_chat_response() const {
+  return payload_case() == kAiChatResponse;
+}
+inline void RequestData::set_has_ai_chat_response() {
+  _impl_._oneof_case_[0] = kAiChatResponse;
+}
+inline ::request::ai::ChatResponse* RequestData::release_ai_chat_response() {
+  // @@protoc_insertion_point(field_release:request.RequestData.ai_chat_response)
+  if (payload_case() == kAiChatResponse) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.ai_chat_response_;
+    if (GetArena() != nullptr) {
+      temp = ::google::protobuf::internal::DuplicateIfNonNull(temp);
+    }
+    _impl_.payload_.ai_chat_response_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline const ::request::ai::ChatResponse& RequestData::_internal_ai_chat_response() const {
+  return payload_case() == kAiChatResponse ? *_impl_.payload_.ai_chat_response_ : reinterpret_cast<::request::ai::ChatResponse&>(::request::ai::_ChatResponse_default_instance_);
+}
+inline const ::request::ai::ChatResponse& RequestData::ai_chat_response() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:request.RequestData.ai_chat_response)
+  return _internal_ai_chat_response();
+}
+inline ::request::ai::ChatResponse* RequestData::unsafe_arena_release_ai_chat_response() {
+  // @@protoc_insertion_point(field_unsafe_arena_release:request.RequestData.ai_chat_response)
+  if (payload_case() == kAiChatResponse) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.ai_chat_response_;
+    _impl_.payload_.ai_chat_response_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline void RequestData::unsafe_arena_set_allocated_ai_chat_response(::request::ai::ChatResponse* value) {
+  // We rely on the oneof clear method to free the earlier contents
+  // of this oneof. We can directly use the pointer we're given to
+  // set the new value.
+  clear_payload();
+  if (value) {
+    set_has_ai_chat_response();
+    _impl_.payload_.ai_chat_response_ = value;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:request.RequestData.ai_chat_response)
+}
+inline ::request::ai::ChatResponse* RequestData::_internal_mutable_ai_chat_response() {
+  if (payload_case() != kAiChatResponse) {
+    clear_payload();
+    set_has_ai_chat_response();
+    _impl_.payload_.ai_chat_response_ =
+        ::google::protobuf::Message::DefaultConstruct<::request::ai::ChatResponse>(GetArena());
+  }
+  return _impl_.payload_.ai_chat_response_;
+}
+inline ::request::ai::ChatResponse* RequestData::mutable_ai_chat_response() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::request::ai::ChatResponse* _msg = _internal_mutable_ai_chat_response();
+  // @@protoc_insertion_point(field_mutable:request.RequestData.ai_chat_response)
   return _msg;
 }
 

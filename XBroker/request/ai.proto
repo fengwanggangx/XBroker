@@ -1,0 +1,94 @@
+syntax = "proto3";
+
+package request.ai;
+
+message ChatRequest {
+    string request_id = 1;
+    string conversation_id = 2;
+    string result_id = 3;
+    string text = 4;
+}
+
+message CancelRequest {
+    string request_id = 1;
+    string conversation_id = 2;
+}
+
+message Security {
+    string code = 1;
+    string exchange = 2;
+    string name = 3;
+}
+
+message ScreeningCriteria {
+    uint32 breakout_days = 1;
+    optional double minimum_volume_ratio = 2;
+    bool exclude_st = 3;
+    bool sort_by_volume_ratio = 4;
+}
+
+message StockRow {
+    Security security = 1;
+    optional double change_percent = 2;
+    optional double volume_ratio = 3;
+}
+
+message StockList {
+    ScreeningCriteria criteria = 1;
+    repeated StockRow rows = 2;
+    uint32 missing_data_count = 3;
+    uint32 universe_count = 4;
+    uint32 match_count = 5;
+}
+
+message QuoteDetail {
+    StockRow quote = 1;
+    optional double last_price = 2;
+}
+
+message StrategyDraft {
+    Security security = 1;
+    string strategy_type = 2;
+    map<string, string> parameters = 3;
+}
+
+message PositionRow {
+    Security security = 1;
+    int64 quantity = 2;
+    optional double market_value = 3;
+    optional double profit_loss = 4;
+    optional double weight_percent = 5;
+}
+
+message PositionSummary {
+    repeated PositionRow rows = 1;
+    optional double market_value = 2;
+    optional double profit_loss = 3;
+    uint32 unpriced_count = 4;
+    int64 oldest_quote_time_ms = 5;
+    string account_label = 6;
+}
+
+message Result {
+    string result_id = 1;
+    int64 data_time_ms = 2;
+    oneof details {
+        StockList stock_list = 3;
+        QuoteDetail quote_detail = 4;
+        StrategyDraft strategy_draft = 5;
+        PositionSummary position_summary = 6;
+    }
+}
+
+message ChatResponse {
+    enum Status {
+        COMPLETE = 0;
+        FAILED = 1;
+        CANCELLED = 2;
+    }
+    string request_id = 1;
+    string conversation_id = 2;
+    Status status = 3;
+    string reply = 4;
+    Result result = 5;
+}

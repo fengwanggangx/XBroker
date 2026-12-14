@@ -190,7 +190,9 @@
     <ClCompile Include="request\request.cpp" />
     <ClInclude Include="request\request.h" />
     <ClCompile Include="request\request.pb.cc" />
+    <ClCompile Include="request\ai.pb.cc" />
     <ClInclude Include="request\request.pb.h" />
+    <ClInclude Include="request\ai.pb.h" />
     <ClCompile Include="request\RequestCenter.cpp" />
     <ClInclude Include="request\RequestCenter.h" />
     <ClCompile Include="counter\CSimulatedDispatcher.cpp" />
