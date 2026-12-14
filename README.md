@@ -78,3 +78,9 @@ XEngine 使用 `[Broker] user/password` 登录 XBroker；这是服务账号，�
 Debug/Release 的 `sql/table_create.sql` 自动创建与 HQMarket/XEngine 相同的用户表，但不创建默认账号。部署前由管理员在 Broker 数据库配置服务用户；密码盐为 16 字节，`password_hash = SHA256(password_salt 字节 + UTF-8 密码字节)`，账号长度 3～64，密码长度 8～128。此处不新增公开注册接口。旧 `[Broker] token` 配置已移除。
 
 本次仅完成静态检查，未执行编译、数据库登录或断线恢复测试。
+
+### Linux 模拟账本重启回归
+
+使用 SIGTERM 停止 XBroker，等待退出码 0 和 Service stopped。异常终止时应等待旧租约到期，禁止直接修改租约。正常关闭后可以立即重启。
+
+在交易主机独立网络命名空间内仅启用 lo，启动独立、一次性的 MySQL，监听 127.0.0.1 的 43767 端口。用 python3 -B tests/restart_ledger.py <临时库套接字路径> 运行，第二个可选参数为候选 XBroker 可执行文件路径。脚本使用 /root/projects 下的发布程序和建表文件，在临时库创建独立用户和库，模拟行情、成交与挂单，重启后逐项对账并撤单。测试完成后销毁临时 MySQL 实例及其数据目录。

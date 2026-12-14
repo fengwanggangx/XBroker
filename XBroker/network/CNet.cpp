@@ -37,9 +37,10 @@ namespace net
 
 	void CNet::ShutDown()
 	{
-		if ((nullptr != m_net) && m_running)
+		if (nullptr != m_net)
 		{
-			event_base_loopbreak(m_net);
+			// Keep a stop requested before dispatch enters the event loop.
+			event_base_loopexit(m_net, nullptr);
 			m_running.store(false);
 		}
 	}
