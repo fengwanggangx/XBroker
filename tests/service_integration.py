@@ -1,7 +1,7 @@
 """Isolated XBroker TCP + synthetic HQMarket integration. No production database access.
 Usage: python3 service_integration.py --binary /tmp/build/XBroker --socket TEST_SOCKET --mysql-port 13307 [--xengine-probe /tmp/xengine/broker_client_probe]
 """
-import argparse, contextlib, datetime, json, os, pathlib, socket, struct, subprocess, tempfile, threading, time
+import argparse, contextlib, datetime, json, os, pathlib, queue, socket, struct, subprocess, tempfile, threading, time
 
 def varint(n):
     result = bytearray()
@@ -49,8 +49,8 @@ def recv(sock):
 class Client:
     def __init__(self, port):
         self.socket = socket.create_connection(('127.0.0.1', port), timeout=5); self.next_id = 100; self.events = []
-    def call(self, kind, **extra):
-        self.next_id += 1; self.socket.sendall(packet(kind, self.next_id, extra))
+    def call(self, kind, payload=b'', **extra):
+        self.next_id += 1; self.socket.sendall(packet(kind, self.next_id, extra, payload))
         while True:
             response = recv(self.socket)
             if one(response, 5) == self.next_id: return response
@@ -65,6 +65,15 @@ def free_port():
 
 class Market:
     def __init__(self):
+        self.next_levels = queue.SimpleQueue()
+        self.depth_price = 1000
+        self.quote_price = None
+        self.first_quote_ms = {}
+        self.quote_ready = threading.Event()
+        self.bar_ready = threading.Event()
+        self.history_ready = threading.Event()
+        self.bars = queue.SimpleQueue()
+        self.bar_end = 0
         self.listener = socket.socket(); self.listener.bind(('127.0.0.1', 0)); self.port = self.listener.getsockname()[1]; self.listener.listen(); self.listener.settimeout(.2)
         self.stop = threading.Event(); self.subscribed = threading.Event(); self.sequence = 0
         self.thread = threading.Thread(target=self.run, daemon=True); self.thread.start()
@@ -73,18 +82,58 @@ class Market:
             try: client, _ = self.listener.accept()
             except socket.timeout: continue
             threading.Thread(target=self.handle, args=(client,), daemon=True).start()
+    @staticmethod
+    def bar(end, price, completed=True):
+        return (field(1, field(1, '600000') + field(2, 1)) + field(2, 4)
+                + field(3, end-60000) + b''.join(field(i, price) for i in range(4, 8))
+                + field(10, 2) + field(11, 'none') + field(12, 'm4')
+                + field(13, end) + field(14, int(completed)) + field(15, 1) + field(16, 'm4-v1'))
     def handle(self, client):
-        client.settimeout(.05); subscribed = False
+        client.settimeout(.05); subscribed = False; quotes = False
+        bars = False
+        security = field(1, '600000') + field(2, 1)
         try:
             while not self.stop.is_set():
                 try:
                     request = recv(client); kind = one(request, 1)
                     if kind in (1, 6): client.sendall(packet(kind, one(request, 5), {'token':'hq-test'}))
-                    if kind == 40: subscribed = True; self.subscribed.set()
+                    if kind == 43 and self.bar_end:
+                        history = b''.join(field(4, self.bar(self.bar_end-i*60000, p))
+                                           for i, p in [(3, 960), (2, 940), (1, 920)])
+                        result = field(1, security) + field(2, 4) + history + field(5, 1)
+                        client.sendall(packet(43, one(request, 5), payload=field(21, result)))
+                        self.history_ready.set()
+                    if kind in (40, 41):
+                        extra = {one(parse(x), 1): one(parse(x), 2) for x in request.get(3, [])}
+                        channels = ([x['channel'] for x in json.loads(extra[b'subscriptions'])]
+                                    if b'subscriptions' in extra else [extra.get(b'channel', b'').decode()])
+                        if all(ch in ('quote', 'bar_1m') for ch in channels):
+                            if 'quote' in channels: quotes = kind == 40
+                            if 'bar_1m' in channels: bars = kind == 40
+                            ack = b''.join(field(1, field(1, security) + field(2, 1 if ch == 'quote' else 4)
+                                                 + field(3, 1)) for ch in channels)
+                            client.sendall(packet(kind, one(request, 5), payload=field(13, ack)))
+                            if quotes: self.quote_ready.set()
+                            if bars: self.bar_ready.set()
+                        else:
+                            subscribed = kind == 40
+                            if subscribed: self.subscribed.set()
                 except socket.timeout: pass
+                price = self.quote_price
+                if quotes and price is not None:
+                    self.sequence += 1; now = int(time.time()*1000)
+                    self.first_quote_ms.setdefault(price, now)
+                    quote = (field(1, security) + field(2, now) + field(3, now)
+                             + field(4, price) + field(11, 2) + field(12, 'm4'))
+                    client.sendall(packet(47, extra={'sequence':self.sequence}, payload=field(14, quote)))
+                if bars and not self.bars.empty():
+                    self.sequence += 1
+                    client.sendall(packet(47, extra={'sequence':self.sequence}, payload=field(17, self.bars.get_nowait())))
                 if subscribed:
                     self.sequence += 1; now = int(time.time()*1000)
-                    level = field(1, 1000) + field(2, 10000) + field(3, 2)
+                    try: price, volume = self.next_levels.get_nowait()
+                    except queue.Empty: price, volume = self.depth_price, 10000
+                    level = field(1, price) + field(2, volume) + field(3, 2)
                     depth = field(1, field(1, '600000') + field(2, 1)) + field(2, now) + field(3, now) + field(4, level) + field(5, level)
                     client.sendall(packet(48, extra={'sequence':self.sequence}, payload=field(15, depth)))
         except (OSError, EOFError): pass
