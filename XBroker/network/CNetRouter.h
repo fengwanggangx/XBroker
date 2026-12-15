@@ -58,7 +58,7 @@ namespace net
 		_Ty* pInstance = static_cast<_Ty*>(pArg);
 		if (nullptr != pInstance)
 		{
-			if ((events & BEV_EVENT_CONNECTED) != 0)
+			if (0 != (events & BEV_EVENT_CONNECTED))
 			{
 				pInstance->OnConnected(pEvent);
 			}

@@ -21,4 +21,4 @@ SortIncludes: Never
 AlignAfterOpenBracket: DontAlign
 LambdaBodyIndentation: OuterScope
 ContinuationIndentWidth: 4
-AccessModifierOffset: 0
+AccessModifierOffset: -4

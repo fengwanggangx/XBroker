@@ -9,7 +9,7 @@ namespace net
 
 	std::optional<std::vector<std::string>> CFrameBuffer::Decode(const void* pData, std::size_t nLength)
 	{
-		if (m_error || ((nullptr == pData) && (nLength != 0)))
+		if (m_error || ((nullptr == pData) && (0 != nLength)))
 		{
 			return std::nullopt;
 		}
@@ -34,7 +34,7 @@ namespace net
 										 (static_cast<std::uint32_t>(m_recv_buffer[nOffset + 2]) << 8) |
 										 static_cast<std::uint32_t>(m_recv_buffer[nOffset + 3]);
 			// 帧长度为 0 或超过允许的最大帧长度
-			if ((nFrameLength == 0) || (nFrameLength > m_max_frame_size))
+			if ((0 == nFrameLength) || (nFrameLength > m_max_frame_size))
 			{
 				m_error = true;
 				return std::nullopt;

@@ -50,7 +50,7 @@ namespace net
 		for (;;)
 		{
 			std::vector<char> received;
-			if (net::BufferEventReader(pEvent, received) == 0)
+			if (0 == net::BufferEventReader(pEvent, received))
 			{
 				break;
 			}

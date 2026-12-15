@@ -224,7 +224,7 @@ namespace net
 	{
 		std::pair<RecvFrameResult, std::vector<std::string>> ret = { RecvFrameResult::ConnectionNotFound, {} };
 
-		if ((nullptr == pEvent) || ((nullptr == data) && (nLength != 0)))
+		if ((nullptr == pEvent) || ((nullptr == data) && (0 != nLength)))
 		{
 			return ret;
 		}
@@ -277,7 +277,7 @@ namespace net
 			return false;
 		}
 
-		return evbuffer_add(pBuffer, data, nLength) == 0;
+		return 0 == evbuffer_add(pBuffer, data, nLength);
 	}
 
 	bool CNetPool::SendRequest(net::_TyConnectionId id, const CRequest& request)
