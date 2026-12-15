@@ -1,3 +1,4 @@
+#include "CShutdownSignal.h"
 #include "CBootLoader.h"
 #include "CSession.h"
 #include "CBrokerCenter.h"
@@ -118,15 +119,27 @@ bool CBootLoader::Run()
 		m_last_error = "HQMarket session initialization failed";
 		return false;
 	}
+	CShutdownSignal shutdown([this]()
+	{
+		Stop();
+	});
 	m_tcp_server->Start(true);
 	return true;
 }
 
-void CBootLoader::Finalize()
+void CBootLoader::Stop()
 {
 	if (nullptr != m_tcp_server)
 	{
 		m_tcp_server->ShutDown();
+	}
+}
+
+void CBootLoader::Finalize()
+{
+	Stop();
+	if (nullptr != m_tcp_server)
+	{
 		m_tcp_server->Drain();
 	}
 	if (nullptr != m_market)

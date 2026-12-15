@@ -220,6 +220,7 @@
     <ClInclude Include="system\CBrokerCenter.h" />
     <ClCompile Include="system\CBootLoader.cpp" />
     <ClInclude Include="system\CBootLoader.h" />
+    <ClInclude Include="system\CShutdownSignal.h" />
     <ClCompile Include="system\CHostMgr.cpp" />
     <ClInclude Include="system\CHostMgr.h" />
     <ClCompile Include="system\CSession.cpp" />

@@ -23,6 +23,7 @@ public:
 
 	bool Initialize();
 	bool Run();
+	void Stop();
 	void Finalize();
 	net::CTcpServer& GetTcpServer();
 	CSession& GetSession();
