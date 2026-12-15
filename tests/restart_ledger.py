@@ -38,6 +38,7 @@ def prepare(app, port):
     schema = (src / "sql/table_create.sql").read_text()
     (path / "sql/table_create.sql").write_text(schema)
     (path / "sql/table_init.sql").write_text("SELECT 1;")
+    global engine_db
     db = app.lower() + secrets.token_hex(4)
     sql = f"""CREATE DATABASE {db};
 CREATE USER '{db}'@'127.0.0.1' IDENTIFIED BY '{password}';
@@ -88,6 +89,7 @@ VALUES(1,'000123',{auth},10000000);"""
             rules["rules"].insert(0, dict(rules["rules"][0], day=yesterday))
         (path / "ini/rules.json").write_text(json.dumps(rules))
     else:
+        engine_db = db
         ini += f"[Broker]\nhost=127.0.0.1\nport=9082\nuser=svc\npassword={password}\n"
     subprocess.run(mysql, input=sql, text=True, check=True)
     (path / "ini/system.ini").write_text(ini)
@@ -139,7 +141,10 @@ def connect(first):
     c.ok(1, user="lab", password=password)
     if first:
         c.ok(65, **identity, password=password)
-    c.ok(8, **identity)
+        assert subprocess.check_output(mysql + [engine_db, "-e",
+            "SELECT LENGTH(password) FROM table_account"], text=True).strip() == "0"
+    assert one(c.call(8, **identity), 6), "missing password accepted"
+    c.ok(8, **identity, password=password)
     time.sleep(2)
     return c
 
@@ -208,7 +213,7 @@ def breakout(c):
     observer = Client(9081)
     observer.ok(1, user="observer", password=password)
     observer.ok(65, **identity, password=secrets.token_hex(16))
-    assert one(observer.call(8, **identity), 6) != 0
+    assert one(observer.call(8, **identity, password=secrets.token_hex(16)), 6) != 0
     for kind in (14, 51, 52, 53, 13):
         denied = observer.call(kind, **identity)
         assert one(denied, 6) and 41 not in denied
@@ -249,9 +254,10 @@ def breakout(c):
     remaining, = parse(one(observer.ok(9), 31))[1]
     assert one(parse(remaining), 3) == b"000123"
     observer.socket.close()
-    c.ok(65, **identity, password=password)
+    c.ok(65, **identity)
     assert one(c.call(14, **identity), 6)
-    c.ok(8, **identity)
+    assert one(c.call(8, **identity), 6), "missing password accepted"
+    c.ok(8, **identity, password=password)
     assert snapshot(c) == result
     print("PASS saved but unverified: queries, controls, pushes, removal, revalidation")
     return result
