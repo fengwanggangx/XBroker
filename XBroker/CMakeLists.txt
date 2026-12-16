@@ -29,6 +29,11 @@ if(XBROKER_BUILD_SERVICE)
 endif()
 
 if(XBROKER_BUILD_SERVICE)
+ add_executable(mysql_checkout_tests database/tests/MySqlCheckoutTests.cpp)
+ target_link_libraries(mysql_checkout_tests PRIVATE xbroker_support)
+ add_test(NAME mysql_checkout_tests COMMAND mysql_checkout_tests)
+ set_tests_properties(mysql_checkout_tests PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 30)
+
  add_executable(counter_protocol_tests counter/tests/TradeProtocolTests.cpp counter/TradeProtocol.cpp)
  target_link_libraries(counter_protocol_tests PRIVATE trading_counter xbroker_support)
  add_test(NAME counter_protocol_tests COMMAND counter_protocol_tests)

@@ -29,15 +29,30 @@ namespace db
 			CLogger::Write(Level::Error, "database", "MySQL database name is invalid");
 			return 1;
 		}
+		m_param = param;
+		return Open(param);
+	}
+
+	int CMySQL::Open(const CConnectParam& param)
+	{
+		if (nullptr != m_db)
+		{
+			mysql_close(m_db);
+		}
+		m_db = mysql_init(nullptr);
 		if (nullptr == m_db)
 		{
-			m_db = mysql_init(nullptr);
-			if (nullptr == m_db)
-			{
-				return 1;
-			}
+			return 1;
 		}
 
+		// Reconnection would silently discard transactions and session-owned locks.
+		bool reconnect = false;
+		if (0 != mysql_options(m_db, MYSQL_OPT_RECONNECT, &reconnect))
+		{
+			mysql_close(m_db);
+			m_db = nullptr;
+			return 1;
+		}
 		mysql_options(m_db, MYSQL_SET_CHARSET_NAME, param.m_charset.c_str());
 		if (nullptr == mysql_real_connect(m_db, param.m_host.c_str(), param.m_account.c_str(), param.m_password.c_str(), nullptr, param.m_port, nullptr, 0))
 		{
@@ -46,7 +61,16 @@ namespace db
 			m_db = nullptr;
 			return 1;
 		}
-		std::string strSQL = "CREATE DATABASE IF NOT EXISTS `" + param.m_database + "` CHARACTER SET utf8mb4";
+		std::string strSQL = "CREATE DATABASE IF NOT EXISTS `";
+		for (char ch : param.m_database)
+		{
+			if ('`' == ch)
+			{
+				strSQL += ch;
+			}
+			strSQL += ch;
+		}
+		strSQL += "` CHARACTER SET utf8mb4";
 		if ((0 != mysql_query(m_db, strSQL.c_str())) || (0 != mysql_select_db(m_db, param.m_database.c_str())))
 		{
 			CLogger::Write(Level::Error, "database", "MySQL database initialization failed: ", mysql_error(m_db));
@@ -70,6 +94,18 @@ namespace db
 	bool CMySQL::IsValid()
 	{
 		return (nullptr != m_db) && (0 == mysql_ping(m_db));
+	}
+
+	bool CMySQL::PrepareForCheckout()
+	{
+		std::lock_guard<std::mutex> lock(m_db_mutex);
+		if (IsValid())
+		{
+			return true;
+		}
+		// Only replace sessions between leases, never during a transaction or a named lock.
+		CLogger::Write(Level::Warning, "database", "Reopening unavailable MySQL connection on checkout");
+		return m_param.has_value() && (0 == Open(*m_param));
 	}
 
 	int CMySQL::Close()
@@ -226,9 +262,13 @@ namespace db
 		{
 			return false;
 		}
-		bool bRet = 0 == mysql_commit(m_db);
-		mysql_autocommit(m_db, 1);
-		return bRet;
+		if ((0 != mysql_commit(m_db)) || (0 != mysql_autocommit(m_db, 1)))
+		{
+			mysql_close(m_db);
+			m_db = nullptr;
+			return false;
+		}
+		return true;
 	}
 
 	bool CMySQL::RollBackTransaction()
@@ -238,9 +278,13 @@ namespace db
 		{
 			return false;
 		}
-		bool bRet = 0 == mysql_rollback(m_db);
-		mysql_autocommit(m_db, 1);
-		return bRet;
+		if ((0 != mysql_rollback(m_db)) || (0 != mysql_autocommit(m_db, 1)))
+		{
+			mysql_close(m_db);
+			m_db = nullptr;
+			return false;
+		}
+		return true;
 	}
 
 } // namespace db

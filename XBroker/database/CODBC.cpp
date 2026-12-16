@@ -193,7 +193,12 @@ namespace db
 			std::unique_lock<std::shared_mutex> lck(m_pool_mutex);
 			pDatabase->m_status = status::free;
 		};
-		return _TyDBPtr(pDB, std::move(releasor));
+		_TyDBPtr connection(pDB, std::move(releasor));
+		if ((em_database::mysql == t) && !static_cast<CMySQL*>(pDB)->PrepareForCheckout())
+		{
+			return nullptr;
+		}
+		return connection;
 	}
 
 	std::size_t CODBC::Count(em_database t) const
