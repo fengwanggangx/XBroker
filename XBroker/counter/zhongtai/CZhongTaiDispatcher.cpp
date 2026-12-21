@@ -1,3 +1,5 @@
+#include "../../timer/CTimerManager.h"
+#include "../../log/CLogger.h"
 #include "CZhongTaiDispatcher.h"
 #include "ZhongTaiConvert.h"
 #include "../TradeProtocol.h"
@@ -1258,16 +1260,20 @@ void CZhongTaiDispatcher::Tick()
 
 void CZhongTaiDispatcher::Run()
 {
+	timer::CTimerSignal tick(m_queue_mutex, m_condition, std::chrono::milliseconds(20), true);
+
 	for (;;)
 	{
+		std::function<void()> due;
 		std::optional<std::variant<CWork, CApiEvent>> work;
 		bool closing = false;
 		{
 			std::unique_lock<std::mutex> lock(m_queue_mutex);
-			m_condition.wait_for(lock, std::chrono::milliseconds(20), [this]()
+			m_condition.wait(lock, [this, &tick]()
 			{
-				return m_stopping || !m_queue.empty() || m_overflow.load();
+				return tick.Ready() || m_stopping || !m_queue.empty() || m_overflow.load();
 			});
+			due = tick.Take();
 			closing = m_stopping;
 			if (!m_queue.empty())
 			{
@@ -1278,6 +1284,10 @@ void CZhongTaiDispatcher::Run()
 			{
 				break;
 			}
+		}
+		if (nullptr != due)
+		{
+			due();
 		}
 		ITradeSession::_TyReplyHandler fallback;
 		CCounterReply failure;

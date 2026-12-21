@@ -1,3 +1,4 @@
+#include "../timer/CTimerManager.h"
 #include "CTradeService.h"
 #include "../counter/ExecutionRulesWire.h"
 #include "../counter/TradeProtocol.h"
@@ -54,7 +55,10 @@ CTradeService::CTradeService()
 		{ _TyRequest::TRADE_ORDER_QUERY, std::bind_front(&CTradeService::HandleOrderQuery, this) },
 		{ _TyRequest::TRADE_DEAL_QUERY, std::bind_front(&CTradeService::HandleDealQuery, this) },
 	};
-	m_pending_thread = std::jthread(std::bind_front(&CTradeService::PendingLoop, this));
+	m_pending_timer = timer::CTimerManager::Instance().Repeat("request timeout", std::chrono::milliseconds(250), [this](std::stop_token, timer::_TyTime)
+	{
+		ExpirePendingRequests();
+	});
 }
 
 CTradeService::~CTradeService()
@@ -129,12 +133,8 @@ void CTradeService::Stop()
 		std::lock_guard<std::mutex> lock(m_pending_mutex);
 		m_pending_stopping = true;
 	}
-	m_pending_thread.request_stop();
-	m_condition_pending.notify_all();
-	if (m_pending_thread.joinable())
-	{
-		m_pending_thread.join();
-	}
+	timer::CTimerManager::Instance().CancelAndWait(m_pending_timer);
+	m_pending_timer = 0;
 	std::vector<std::shared_ptr<trade::ITradeSession>> counters;
 	{
 		std::lock_guard<std::mutex> lock(m_accounts_mutex);
@@ -742,24 +742,6 @@ void CTradeService::FinishPending(const CPendingCounterRequest& pending, const t
 	response.SetType(pending.m_type);
 	trade::protocol::WriteReply(reply, response);
 	SendResponse(pending.m_connection, response);
-}
-
-void CTradeService::PendingLoop(std::stop_token token)
-{
-	while (!token.stop_requested())
-	{
-		{
-			std::unique_lock<std::mutex> lock(m_pending_mutex);
-			m_condition_pending.wait_for(lock, token, std::chrono::milliseconds(250), []()
-			{
-				return false;
-			});
-		}
-		if (!token.stop_requested())
-		{
-			ExpirePendingRequests();
-		}
-	}
 }
 
 void CTradeService::ExpirePendingRequests()

@@ -100,6 +100,11 @@ public:
 		return ret;
 	}
 
+	bool TryPushTask(std::function<void()>&& callback)
+	{
+		return RegisterTask(task_priority::em_normal, 0, std::make_shared<std::function<void()>>(std::move(callback)));
+	}
+
 	void ShutDown();
 
 private:

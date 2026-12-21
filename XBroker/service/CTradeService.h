@@ -85,7 +85,6 @@ private:
 	bool LoadBrokers();
 	trade::CResult InitializeCounters();
 
-	void PendingLoop(std::stop_token token);
 	void ExpirePendingRequests();
 	void FailPendingRequests();
 	void FinishPending(const CPendingCounterRequest& pending, const trade::CCounterReply& reply);
@@ -112,9 +111,8 @@ private:
 	_TyReplyHandler m_handler_reply;
 	_TyDepthHandler m_handler_depth;
 	std::mutex m_pending_mutex;
-	std::condition_variable_any m_condition_pending;
 	std::unordered_map<std::uint64_t, CPendingCounterRequest> m_pending;
 	std::uint64_t m_next_correlation_id{ 0 };
 	bool m_pending_stopping{ false };
-	std::jthread m_pending_thread;
+	std::uint64_t m_pending_timer{ 0 };
 };

@@ -1,3 +1,4 @@
+#include "../timer/CTimerManager.h"
 #include "../log/CLogger.h"
 #include "CMySQL.h"
 #include <unordered_map>
@@ -30,7 +31,19 @@ namespace db
 			return 1;
 		}
 		m_param = param;
-		return Open(param);
+		int result = Open(param);
+		if (0 == result && 0 == m_keep_alive)
+		{
+			m_keep_alive = timer::CTimerManager::Instance().Repeat("mysql keepalive", std::chrono::milliseconds(60000), [this](std::stop_token, timer::_TyTime)
+			{
+				std::unique_lock guard(m_db_mutex, std::try_to_lock);
+				if (guard.owns_lock() && !IsValid())
+				{
+					CLogger::Write(Level::Warning, "database", "MySQL heartbeat failed");
+				}
+			});
+		}
+		return result;
 	}
 
 	int CMySQL::Open(const CConnectParam& param)
@@ -110,6 +123,11 @@ namespace db
 
 	int CMySQL::Close()
 	{
+		if (0 != m_keep_alive)
+		{
+			timer::CTimerManager::Instance().CancelAndWait(m_keep_alive);
+			m_keep_alive = 0;
+		}
 		DisConnect();
 		return 0;
 	}

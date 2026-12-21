@@ -2,6 +2,7 @@
 #define __CMySQL_H__
 #include "IDataBase.h"
 #include <mutex>
+#include <cstdint>
 #include <optional>
 struct MYSQL;
 
@@ -34,6 +35,7 @@ namespace db
 	private:
 		std::mutex m_db_mutex;
 		MYSQL* m_db{ nullptr };
+		std::uint64_t m_keep_alive{ 0 };
 		std::optional<CConnectParam> m_param;
 	};
 } // namespace db

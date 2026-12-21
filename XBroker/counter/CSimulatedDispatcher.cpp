@@ -1,3 +1,5 @@
+#include "../timer/CTimerManager.h"
+#include "../log/CLogger.h"
 #include "CSimulatedDispatcher.h"
 #include "CSimulatedSession.h"
 #include <algorithm>
@@ -262,16 +264,23 @@ void CSimulatedDispatcher::Refresh(const _TyAccount& account, std::uint64_t inst
 
 void CSimulatedDispatcher::Run()
 {
-	std::int64_t nLastRenew = m_clock();
+	bool leaseLost = false;
+	timer::CTimerSignal renew(m_state_mutex, m_condition, std::chrono::seconds(1), true);
+	timer::CTimerSignal tick(m_state_mutex, m_condition, std::chrono::milliseconds(250), true);
+
 	for (;;)
 	{
+		std::function<void()> due;
+		std::function<void()> renewal;
 		std::function<void()> work;
 		{
 			std::unique_lock<std::mutex> lock(m_state_mutex);
-			m_condition.wait_for(lock, std::chrono::milliseconds(250), [this]()
+			m_condition.wait(lock, [this, &tick, &renew]()
 			{
-				return m_stopping || !m_work.empty() || m_epoch.load() != m_applied_epoch;
+				return renew.Ready() || tick.Ready() || m_stopping || !m_work.empty() || m_epoch.load() != m_applied_epoch;
 			});
+			due = tick.Take();
+			renewal = renew.Take();
 			if (!m_work.empty())
 			{
 				work = std::move(m_work.front());
@@ -282,6 +291,10 @@ void CSimulatedDispatcher::Run()
 				break;
 			}
 		}
+		if (nullptr != due)
+		{
+			due();
+		}
 		std::uint64_t nEpoch = m_epoch.load();
 		if (nEpoch != m_applied_epoch)
 		{
@@ -290,10 +303,15 @@ void CSimulatedDispatcher::Run()
 		}
 		m_counter->OnMarketState(m_input_available.load());
 		std::int64_t nNow = m_clock();
-		if ((nNow < nLastRenew) || (1000 <= nNow - nLastRenew))
+		if (nullptr != renewal)
 		{
-			m_counter->Renew();
-			nLastRenew = nNow;
+			renewal();
+			if (!leaseLost && !m_counter->Renew().Ok())
+			{
+				leaseLost = true;
+				CLogger::Write(Level::Error, "counter", "Lease renewal failed, manual recovery required");
+				Refresh();
+			}
 		}
 		try
 		{

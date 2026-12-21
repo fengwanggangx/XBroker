@@ -1,3 +1,4 @@
+#include "../timer/CTimerManager.h"
 #include "../log/CLogger.h"
 #include "CNet.h"
 #include <iostream>
@@ -70,7 +71,20 @@ namespace net
 					CLogger::Write(Level::Error, "network", "事件循环错误");
 					break;
 				}
-				std::this_thread::sleep_for(std::chrono::seconds(1));
+				std::mutex mutex;
+				std::condition_variable condition;
+				timer::CTimerSignal delay(mutex, condition, std::chrono::seconds(1), false);
+				std::unique_lock lock(mutex);
+				condition.wait(lock, [&delay]()
+				{
+					return delay.Ready();
+				});
+				std::function<void()> due = delay.Take();
+				lock.unlock();
+				if (nullptr != due)
+				{
+					due();
+				}
 			}
 		}
 

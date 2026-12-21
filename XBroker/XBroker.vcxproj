@@ -181,7 +181,12 @@
     <ClInclude Include="network\CTcpClient.h" />
     <ClCompile Include="network\CTcpServer.cpp" />
     <ClInclude Include="network\CTcpServer.h" />
+    <ClCompile Include="timer\CTimerManager.cpp" />
     <ClCompile Include="thread\CThreadPool.cpp" />
+    <ClInclude Include="timer\BeijingTime.h" />
+    <ClInclude Include="timer\TimerTypes.h" />
+    <ClInclude Include="timer\CTimerTask.h" />
+    <ClInclude Include="timer\CTimerManager.h" />
     <ClInclude Include="thread\CThreadPool.h" />
     <ClCompile Include="basic\CDistributor.cpp" />
     <ClInclude Include="basic\CDistributor.h" />

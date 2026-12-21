@@ -86,7 +86,8 @@ private:
 	std::atomic<SessionState> m_state{ SessionState::Disconnected };
 
 	std::thread m_thread_conn;
-	std::thread m_thread_heartbeat;
+	std::uint64_t m_heartbeat_timer{ 0 };
+	std::chrono::steady_clock::time_point m_next_heartbeat{};
 
 	std::mutex m_loops_mutex;
 	std::condition_variable m_loop_condition;

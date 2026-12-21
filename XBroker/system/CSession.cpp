@@ -1,3 +1,4 @@
+#include "../timer/CTimerManager.h"
 #include "../log/CLogger.h"
 #include "CSession.h"
 #include "../request/RequestCenter.h"
@@ -27,23 +28,30 @@ bool CSession::Start()
 			return false;
 		}
 	}
-	if (m_thread_conn.joinable() || m_thread_heartbeat.joinable())
+	if (m_thread_conn.joinable() || 0 != m_heartbeat_timer)
 	{
 		return true;
 	}
 	m_stopping.store(false);
 	m_thread_conn = std::thread(&CSession::ConnectionLoop, this);
-	m_thread_heartbeat = std::thread(&CSession::MaintenanceLoop, this);
+	m_next_heartbeat = {};
+	m_heartbeat_timer = timer::CTimerManager::Instance().Repeat("session heartbeat", std::chrono::milliseconds(250), [this](std::stop_token, timer::_TyTime)
+	{
+		MaintenanceLoop();
+	});
 	return true;
 }
 
 void CSession::Stop()
 {
-	if (!m_thread_conn.joinable() && !m_thread_heartbeat.joinable())
+	if (!m_thread_conn.joinable() && 0 == m_heartbeat_timer)
 	{
 		return;
 	}
-	m_stopping.store(true);
+	{
+		std::lock_guard guard(m_loops_mutex);
+		m_stopping.store(true);
+	}
 	NotifyState(SessionState::Stopping, "HQMarket session is stopping");
 	m_loop_condition.notify_all();
 	{
@@ -53,10 +61,8 @@ void CSession::Stop()
 			m_client->ShutDown();
 		}
 	}
-	if (m_thread_heartbeat.joinable())
-	{
-		m_thread_heartbeat.join();
-	}
+	timer::CTimerManager::Instance().CancelAndWait(m_heartbeat_timer);
+	m_heartbeat_timer = 0;
 	if (m_thread_conn.joinable())
 	{
 		m_thread_conn.join();
@@ -182,36 +188,29 @@ void CSession::ConnectionLoop()
 			break;
 		}
 		NotifyState(SessionState::Disconnected, "HQMarket connection closed");
+		timer::CTimerSignal delay(m_loops_mutex, m_loop_condition, std::chrono::seconds(nReConnectSeconds), false);
 		std::unique_lock<std::mutex> lock(m_loops_mutex);
-		m_loop_condition.wait_for(lock, std::chrono::seconds(nReConnectSeconds), [this]()
+		m_loop_condition.wait(lock, [this, &delay]()
 		{
-			return m_stopping.load();
+			return delay.Ready() || m_stopping.load();
 		});
+		std::function<void()> due = delay.Take();
+		lock.unlock();
+		if (nullptr != due)
+		{
+			due();
+		}
 		nReConnectSeconds = bAuthed ? 1 : (std::min)(m_max_reconnect_seconds, nReConnectSeconds * 2);
 	}
 }
 
 void CSession::MaintenanceLoop()
 {
-	std::chrono::steady_clock::time_point nTmNextHearbeat = std::chrono::steady_clock::now();
-	while (!m_stopping.load())
+	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+	if (!m_stopping.load() && IsAuthenticated() && m_next_heartbeat <= now)
 	{
-		std::unique_lock<std::mutex> lock(m_loops_mutex);
-		m_loop_condition.wait_for(lock, std::chrono::milliseconds(250), [this]()
-		{
-			return m_stopping.load();
-		});
-		lock.unlock();
-		if (m_stopping.load())
-		{
-			break;
-		}
-		std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
-		if (IsAuthenticated() && (nTmNextHearbeat <= now))
-		{
-			SendRequest(request::HeartBeat());
-			nTmNextHearbeat = now + std::chrono::seconds(m_heartbeat_seconds);
-		}
+		SendRequest(request::HeartBeat());
+		m_next_heartbeat = now + std::chrono::seconds(m_heartbeat_seconds);
 	}
 }
 int CSession::OnClientNetEvent(const net::CNetEvent& ev)

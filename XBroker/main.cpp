@@ -1,3 +1,4 @@
+#include "timer/CTimerManager.h"
 #include "system/CShutdownSignal.h"
 #include "log/CLogger.h"
 #include "system/CBootLoader.h"
@@ -19,6 +20,7 @@ int main()
 		return boot.GetErrorCode();
 	}
 	boot.Finalize();
+	timer::CTimerManager::Instance().Stop();
 	CLogger::Write(Level::Info, "startup", "Service stopped");
 	return 0;
 }
